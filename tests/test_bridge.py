@@ -55,21 +55,18 @@ class TestTokenManagement:
     def test_load_or_create_token_creates_file(self, tmp_path):
         token_path = tmp_path / "new-token"
         with patch("hotel_search.bridge.TOKEN_FILE_PATH", str(token_path)):
-            # patch Path(...).expanduser() 返回 token_path
             with patch("hotel_search.bridge.Path") as MockPath:
                 mock_p = MagicMock()
-                mock_p.expanduser.return_value = token_path
-                mock_p.__str__ = lambda self: str(token_path)
+                # expanduser() 必须返回同一个 mock，否则后续 exists/write_text 走真实 Path
+                mock_p.expanduser.return_value = mock_p
                 MockPath.return_value = mock_p
                 mock_p.exists.return_value = False
-                mock_p.read_text.return_value = ""
 
                 token = _load_or_create_token()
 
                 assert mock_p.write_text.called
                 written = mock_p.write_text.call_args[0][0]
-                # 应是合法 UUID
-                uuid.UUID(written)
+                uuid.UUID(written)  # 应是合法 UUID
 
     def test_load_or_create_token_reads_existing(self, tmp_path):
         token_path = tmp_path / "existing-token"

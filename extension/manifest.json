@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Hotel Search Bridge",
+  "version": "0.1.0",
+  "description": "Bridge between KodaClaw and Ctrip hotel search",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://hotels.ctrip.com/*",
+    "https://hotels.ctrip.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://hotels.ctrip.com/*"],
+      "run_at": "document_start",
+      "js": ["injector.js", "content.js"]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

@@ -49,7 +49,7 @@ async def _ws_ping(token: str) -> bool:
     uri = f"ws://{WS_HOST}:{WS_PORT}"
     try:
         async with websockets.connect(uri, open_timeout=3) as ws:
-            await ws.send(json.dumps({"type": "hello", "token": token, "page": "cli"}))
+            await ws.send(json.dumps({"type": "client_connect", "token": token}))
             # 等待回应：bridge 不会主动回 hello，但若 token 错误会发 error 后关闭
             # 若连接正常保持则说明 token 匹配
             try:
@@ -152,7 +152,7 @@ async def cmd_search(args: argparse.Namespace) -> None:
     try:
         async with websockets.connect(uri, open_timeout=10) as ws:
             # 握手
-            await ws.send(json.dumps({"type": "hello", "token": token, "page": "cli"}))
+            await ws.send(json.dumps({"type": "client_connect", "token": token}))
 
             # 发送搜索请求
             import uuid
@@ -160,10 +160,12 @@ async def cmd_search(args: argparse.Namespace) -> None:
             payload = {
                 "id": req_id,
                 "type": "search_hotels",
-                "city": args.city,
-                "checkin": args.checkin,
-                "checkout": args.checkout,
-                "keyword": args.keyword or "",
+                "payload": {
+                    "city": args.city,
+                    "checkin": args.checkin,
+                    "checkout": args.checkout,
+                    "keyword": args.keyword or "",
+                },
             }
             await ws.send(json.dumps(payload))
 
@@ -190,14 +192,16 @@ async def cmd_detail(args: argparse.Namespace) -> None:
 
     try:
         async with websockets.connect(uri, open_timeout=10) as ws:
-            await ws.send(json.dumps({"type": "hello", "token": token, "page": "cli"}))
+            await ws.send(json.dumps({"type": "client_connect", "token": token}))
 
             import uuid
             req_id = str(uuid.uuid4())
             payload = {
                 "id": req_id,
                 "type": "get_hotel_detail",
-                "hotel_id": args.hotel_id,
+                "payload": {
+                    "hotel_id": args.hotel_id,
+                },
             }
             await ws.send(json.dumps(payload))
 
